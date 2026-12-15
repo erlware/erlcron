@@ -368,6 +368,21 @@ erlcron:get_all_jobs() -> [JobRef]
 erlcron:validate(RunWhen) -> ok | {error, Reason}
 ```
 
+A job can cancel itself. Use a two-arity fun, which receives its own
+`JobRef` as the first argument, and call `erlcron:cancel/1` from inside it:
+
+```erlang
+erlcron:cron("* * * * *", fun(JobRef, _DateTime) ->
+    case some_condition() of
+        true  -> do_work();
+        false -> erlcron:cancel(JobRef)
+    end
+end).
+```
+
+The job body runs in its own process, so calling `erlcron:cancel/1` from
+within it is safe.
+
 ### Time functions
 
 ```erlang
